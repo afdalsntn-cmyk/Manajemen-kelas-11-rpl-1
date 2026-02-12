@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Kelas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#87CEEB',
+                        secondary: '#4682B4',
+                        light: '#E0F7FA',
+                        dark: '#2F4F4F',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-gradient {
+                background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
+                transition: all 0.3s ease;
+            }
+            .btn-gradient:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            }
+            .btn-gradient:active {
+                transform: translateY(0);
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            }
+            .nav-active {
+                border-bottom: 3px solid #4682B4;
+                font-weight: 600;
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .clickable {
+                cursor: pointer;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-graduation-cap text-2xl text-secondary"></i>
+                <h1 class="text-xl md:text-2xl font-bold text-dark">Sistem Kelas</h1>
+            </div>
+            <nav class="hidden md:flex space-x-6">
+                <button onclick="showPage('home')" class="nav-active py-2 px-1 text-sm md:text-base">Beranda</button>
+                <button onclick="showPage('schedule')" class="py-2 px-1 text-sm md:text-base">Jadwal Pelajaran</button>
+                <button onclick="showPage('picket')" class="py-2 px-1 text-sm md:text-base">Jadwal Piket</button>
+                <button onclick="showPage('pr')" class="py-2 px-1 text-sm md:text-base">Pengumuman PR</button>
+                <button onclick="showPage('attendance')" class="py-2 px-1 text-sm md:text-base">Absen Siswa</button>
+                <button onclick="showPage('organization')" class="py-2 px-1 text-sm md:text-base">Struktur Organisasi</button>
+            </nav>
+            <button class="md:hidden text-dark clickable" onclick="toggleMobileMenu()">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden bg-white px-4 py-2 shadow-lg md:hidden fade-in">
+            <div class="flex flex-col space-y-3 pb-3">
+                <button onclick="showPage('home'); toggleMobileMenu()" class="py-2 text-left clickable">Beranda</button>
+                <button onclick="showPage('schedule'); toggleMobileMenu()" class="py-2 text-left clickable">Jadwal Pelajaran</button>
+                <button onclick="showPage('picket'); toggleMobileMenu()" class="py-2 text-left clickable">Jadwal Piket</button>
+                <button onclick="showPage('pr'); toggleMobileMenu()" class="py-2 text-left clickable">Pengumuman PR</button>
+                <button onclick="showPage('attendance'); toggleMobileMenu()" class="py-2 text-left clickable">Absen Siswa</button>
+                <button onclick="showPage('organization'); toggleMobileMenu()" class="py-2 text-left clickable">Struktur Organisasi</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6">
+        <!-- Halaman Beranda -->
+        <section id="home" class="fade-in block">
+            <div class="bg-gradient-to-r from-primary/90 to-secondary/90 rounded-xl shadow-lg p-6 md:p-8 text-white mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold mb-3">Selamat Datang di Sistem Manajemen Kelas</h2>
+                <p class="mb-4 text-white/90">Semua informasi penting kelas dalam satu platform yang mudah diakses dan digunakan.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                    <!-- Jadwal Lengkap -> Klik ke Jadwal Pelajaran -->
+                    <div onclick="showPage('schedule')" class="bg-white/20 backdrop-blur-sm rounded-lg p-4 card-hover clickable">
+                        <i class="fa fa-calendar text-3xl mb-2"></i>
+                        <h3 class="font-semibold text-lg">Jadwal Lengkap</h3>
+                        <p class="text-sm text-white/80">Cek jadwal pelajaran dan piket dengan mudah</p>
+                    </div>
+                    <!-- Pengumuman PR -> Klik ke Pengumuman PR -->
+                    <div onclick="showPage('pr')" class="bg-white/20 backdrop-blur-sm rounded-lg p-4 card-hover clickable">
+                        <i class="fa fa-book text-3xl mb-2"></i>
+                        <h3 class="font-semibold text-lg">Pengumuman PR</h3>
+                        <p class="text-sm text-white/80">Dapatkan informasi PR terbaru dan edit kapan saja</p>
+                    </div>
+                    <!-- Data Kelas -> Klik ke Absen Siswa -->
+                    <div onclick="showPage('attendance')" class="bg-white/20 backdrop-blur-sm rounded-lg p-4 card-hover clickable">
+                        <i class="fa fa-users text-3xl mb-2"></i>
+                        <h3 class="font-semibold text-lg">Data Kelas</h3>
+                        <p class="text-sm text-white/80">Kelola absen dan struktur organisasi kelas</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-secondary">PR Terbaru</h3>
+                        <button onclick="showPage('pr')" class="btn-gradient text-white px-3 py-1 rounded-md text-sm clickable">Lihat Semua</button>
+                    </div>
+                    <div id="latestPr" class="space-y-3">
+                        <div class="border-b pb-2">
+                            <p class="font-medium">Matematika</p>
+                            <p class="text-sm text-gray-600">Latihan Bab 5 Hal 120-125 | Deadline: 08 Feb 2026</p>
+                        </div>
+                        <div class="border-b pb-2">
+                            <p class="font-medium">Bahasa Indonesia</p>
+                            <p class="text-sm text-gray-600">Tulis Esai Tema Lingkungan | Deadline: 09 Feb 2026</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-secondary">Hari Ini (Senin)</h3>
+                        <button onclick="showPage('schedule'); showDay('senin')" class="btn-gradient text-white px-3 py-1 rounded-md text-sm clickable">Lihat Jadwal</button>
+                    </div>
+                    <div class="space-y-3">
+                        <p class="font-medium">Jadwal Pelajaran:</p>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div class="bg-light rounded p-2">1. Matematika</div>
+                            <div class="bg-light rounded p-2">2. Bahasa Indonesia</div>
+                            <div class="bg-light rounded p-2">3. IPA</div>
+                            <div class="bg-light rounded p-2">4. IPS</div>
+                        </div>
+                        <p class="font-medium mt-3">Piket Hari Ini:</p>
+                        <div class="bg-light rounded p-2 text-sm">Andi, Budi, Citra, Dewi, Eko, Fajar, Gita, Hendra, Indah</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Halaman Jadwal Pelajaran -->
+        <section id="schedule" class="fade-in hidden">
+            <!-- Tombol Kembali ke Beranda -->
+            <button onclick="showPage('home')" class="mb-4 flex items-center text-secondary hover:text-dark clickable">
+                <i class="fa fa-arrow-left mr-1"></i> Kembali ke Beranda
+            </button>
+            
+            <div class="bg-white rounded-xl shadow-md p-5 mb-6">
+                <h2 class="text-2xl font-bold text-secondary mb-4">Jadwal Pelajaran</h2>
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="showDay('senin')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Senin</button>
+                    <button onclick="showDay('selasa')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Selasa</button>
+                    <button onclick="showDay('rabu')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Rabu</button>
+                    <button onclick="showDay('kamis')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Kamis</button>
+                    <button onclick="showDay('jumat')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Jumat</button>
+                </div>
+
+                <div id="scheduleContent" class="border rounded-lg p-4">
+                    <p class="text-center text-gray-500">Klik salah satu hari untuk menampilkan jadwal</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Halaman Jadwal Piket -->
+        <section id="picket" class="fade-in hidden">
+            <!-- Tombol Kembali ke Beranda -->
+            <button onclick="showPage('home')" class="mb-4 flex items-center text-secondary hover:text-dark clickable">
+                <i class="fa fa-arrow-left mr-1"></i> Kembali ke Beranda
+            </button>
+            
+            <div class="bg-white rounded-xl shadow-md p-5 mb-6">
+                <h2 class="text-2xl font-bold text-secondary mb-4">Jadwal Piket Kelas (9 Orang/Hari)</h2>
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="showPicketDay('senin')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Senin</button>
+                    <button onclick="showPicketDay('selasa')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Selasa</button>
+                    <button onclick="showPicketDay('rabu')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Rabu</button>
+                    <button onclick="showPicketDay('kamis')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Kamis</button>
+                    <button onclick="showPicketDay('jumat')" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Jumat</button>
+                </div>
+
+                <div id="picketContent" class="border rounded-lg p-4">
+                    <p class="text-center text-gray-500">Klik salah satu hari untuk menampilkan nama siswa piket</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Halaman Pengumuman PR -->
+        <section id="pr" class="fade-in hidden">
+            <!-- Tombol Kembali ke Beranda -->
+            <button onclick="showPage('home')" class="mb-4 flex items-center text-secondary hover:text-dark clickable">
+                <i class="fa fa-arrow-left mr-1"></i> Kembali ke Beranda
+            </button>
+            
+            <div class="bg-white rounded-xl shadow-md p-5 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-secondary">Pengumuman PR</h2>
+                    <button onclick="openPrModal()" class="btn-gradient text-white px-4 py-2 rounded-md clickable">
+                        <i class="fa fa-plus mr-1"></i> Tambah PR
+                    </button>
+                </div>
+
+                <div id="prList" class="space-y-4">
+                    <!-- Item PR 1 - Bisa Dihapus & Diedit -->
+                    <div id="pr-1" class="border rounded-lg p-4 flex justify-between items-center card-hover">
+                        <div>
+                            <h3 class="font-bold">Matematika</h3>
+                            <p class="text-sm text-gray-600">Latihan Bab 5 Hal 120-125</p>
+                            <p class="text-xs text-gray-500">Deadline: 08 Feb 2026 | Dibuat: 05 Feb 2026</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editPr(1)" class="bg-blue-500 text-white px-2 py-1 rounded text-sm clickable">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                            <button onclick="deletePr(1)" class="bg-red-500 text-white px-2 py-1 rounded text-sm clickable">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Item PR 2 - Bisa Dihapus & Diedit -->
+                    <div id="pr-2" class="border rounded-lg p-4 flex justify-between items-center card-hover">
+                        <div>
+                            <h3 class="font-bold">Bahasa Indonesia</h3>
+                            <p class="text-sm text-gray-600">Tulis Esai Tema Lingkungan</p>
+                            <p class="text-xs text-gray-500">Deadline: 09 Feb 2026 | Dibuat: 05 Feb 2026</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editPr(2)" class="bg-blue-500 text-white px-2 py-1 rounded text-sm clickable">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                            <button onclick="deletePr(2)" class="bg-red-500 text-white px-2 py-1 rounded text-sm clickable">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Halaman Absen Siswa -->
+        <section id="attendance" class="fade-in hidden">
+                        <!-- Tombol Kembali ke Beranda -->
+            <button onclick="showPage('home')" class="mb-4 flex items-center text-secondary hover:text-dark clickable">
+                <i class="fa fa-arrow-left mr-1"></i> Kembali ke Beranda
+            </button>
+            
+            <div class="bg-white rounded-xl shadow-md p-5 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-secondary">Absen Siswa</h2>
+                    <button onclick="openAttendanceModal()" class="btn-gradient text-white px-4 py-2 rounded-md clickable">
+                        <i class="fa fa-plus mr-1"></i> Tambah Absen
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-light">
+                                <th class="border p-2 text-left">Nama Siswa</th>
+                                <th class="border p-2 text-left">Kelas</th>
+                                <th class="border p-2 text-left">Tanggal</th>
+                                <th class="border p-2 text-left">Status</th>
+                                <th class="border p-2 text-left">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceList">
+                            <!-- Item Absen 1 - Bisa Dihapus & Diedit -->
+                            <tr id="att-1" class="card-hover">
+                                <td class="border p-2">Andi Wijaya</td>
+                                <td class="border p-2">X IPA 1</td>
+                                <td class="border p-2">05 Feb 2026</td>
+                                <td class="border p-2"><span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Hadir</span></td>
+                                <td class="border p-2 flex space-x-2">
+                                    <button onclick="editAttendance(1)" class="bg-blue-500 text-white px-2 py-1 rounded text-sm clickable">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteAttendance(1)" class="bg-red-500 text-white px-2 py-1 rounded text-sm clickable">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- Item Absen 2 - Bisa Dihapus & Diedit -->
+                            <tr id="att-2" class="card-hover">
+                                <td class="border p-2">Budi Santoso</td>
+                                <td class="border p-2">X IPA 1</td>
+                                <td class="border p-2">05 Feb 2026</td>
+                                <td class="border p-2"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">Izin</span></td>
+                                <td class="border p-2 flex space-x-2">
+                                    <button onclick="editAttendance(2)" class="bg-blue-500 text-white px-2 py-1 rounded text-sm clickable">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteAttendance(2)" class="bg-red-500 text-white px-2 py-1 rounded text-sm clickable">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- Item Absen 3 - Bisa Dihapus & Diedit -->
+                            <tr id="att-3" class="card-hover">
+                                <td class="border p-2">Citra Lestari</td>
+                                <td class="border p-2">X IPA 1</td>
+                                <td class="border p-2">05 Feb 2026</td>
+                                <td class="border p-2"><span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">Tidak Hadir</span></td>
+                                <td class="border p-2 flex space-x-2">
+                                    <button onclick="editAttendance(3)" class="bg-blue-500 text-white px-2 py-1 rounded text-sm clickable">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteAttendance(3)" class="bg-red-500 text-white px-2 py-1 rounded text-sm clickable">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Halaman Struktur Organisasi -->
+        <section id="organization" class="fade-in hidden">
+            <!-- Tombol Kembali ke Beranda -->
+            <button onclick="showPage('home')" class="mb-4 flex items-center text-secondary hover:text-dark clickable">
+                <i class="fa fa-arrow-left mr-1"></i> Kembali ke Beranda
+            </button>
+            
+            <div class="bg-white rounded-xl shadow-md p-5 mb-6">
+                <h2 class="text-2xl font-bold text-secondary mb-4">Struktur Organisasi Kelas</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Ketua Kelas -->
+                    <div class="border rounded-lg p-4 text-center card-hover">
+                        <div class="w-24 h-24 bg-primary/20 rounded-full mx-auto flex items-center justify-center mb-3">
+                            <i class="fa fa-user-circle text-5xl text-secondary"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Andi Wijaya</h3>
+                        <p class="text-secondary font-semibold">Ketua Kelas</p>
+                        <p class="text-sm text-gray-600 mt-2">Mengkoordinir semua aktivitas kelas dan menjadi perwakilan siswa</p>
+                    </div>
+
+                    <!-- Wakil Ketua Kelas -->
+                    <div class="border rounded-lg p-4 text-center card-hover">
+                        <div class="w-24 h-24 bg-primary/20 rounded-full mx-auto flex items-center justify-center mb-3">
+                            <i class="fa fa-user-circle text-5xl text-secondary"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Citra Lestari</h3>
+                        <p class="text-secondary font-semibold">Wakil Ketua Kelas</p>
+                        <p class="text-sm text-gray-600 mt-2">Membantu ketua kelas dan menggantikan ketika ketua kelas tidak ada</p>
+                    </div>
+
+                    <!-- Sekretaris -->
+                    <div class="border rounded-lg p-4 text-center card-hover">
+                        <div class="w-24 h-24 bg-primary/20 rounded-full mx-auto flex items-center justify-center mb-3">
+                            <i class="fa fa-user-circle text-5xl text-secondary"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Dewi Permata</h3>
+                        <p class="text-secondary font-semibold">Sekretaris</p>
+                        <p class="text-sm text-gray-600 mt-2">Mencatat semua kegiatan kelas dan mengelola dokumen kelas</p>
+                    </div>
+
+                    <!-- Bendahara -->
+                    <div class="border rounded-lg p-4 text-center card-hover">
+                        <div class="w-24 h-24 bg-primary/20 rounded-full mx-auto flex items-center justify-center mb-3">
+                            <i class="fa fa-user-circle text-5xl text-secondary"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Eko Prasetyo</h3>
+                        <p class="text-secondary font-semibold">Bendahara</p>
+                        <p class="text-sm text-gray-600 mt-2">Mengelola keuangan kelas dan mencatat semua pemasukan serta pengeluaran</p>
+                    </div>
+
+                    <!-- Ketua OSIS Perwakilan -->
+                    <div class="border rounded-lg p-4 text-center card-hover">
+                        <div class="w-24 h-24 bg-primary/20 rounded-full mx-auto flex items-center justify-center mb-3">
+                            <i class="fa fa-user-circle text-5xl text-secondary"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Fajar Nugraha</h3>
+                        <p class="text-secondary font-semibold">Perwakilan OSIS</p>
+                        <p class="text-sm text-gray-600 mt-2">Menyampaikan informasi dari OSIS dan mengajak siswa mengikuti kegiatan OSIS</p>
+                    </div>
+
+                    <!-- Ketua Palang Merah Remaja -->
+                    <div class="border rounded-lg p-4 text-center card-hover">
+                        <div class="w-24 h-24 bg-primary/20 rounded-full mx-auto flex items-center justify-center mb-3">
+                            <i class="fa fa-user-circle text-5xl text-secondary"></i>
+                        </div>
+                        <h3 class="font-bold text-lg">Gita Sari</h3>
+                        <p class="text-secondary font-semibold">Ketua PMR</p>
+                        <p class="text-sm text-gray-600 mt-2">Mengkoordinir kegiatan PMR di kelas dan membantu kegiatan kesehatan sekolah</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal Tambah/Edit PR -->
+        <div id="prModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 fade-in">
+            <div class="bg-white rounded-xl p-6 w-full max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-secondary" id="prModalTitle">Tambah Pengumuman PR</h3>
+                    <button onclick="closePrModal()" class="text-gray-500 hover:text-gray-700 clickable">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form id="prForm">
+                    <input type="hidden" id="prId">
+                    <div class="mb-3">
+                        <label class="block text-sm font-medium mb-1">Mata Pelajaran</label>
+                        <input type="text" id="prSubject" class="w-full border rounded-md p-2" placeholder="Contoh: Matematika" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-sm font-medium mb-1">Deskripsi PR</label>
+                        <textarea id="prDescription" class="w-full border rounded-md p-2" rows="3" placeholder="Contoh: Latihan Bab 5 Hal 120-125" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-sm font-medium mb-1">Deadline</label>
+                        <input type="date" id="prDeadline" class="w-full border rounded-md p-2" required>
+                    </div>
+                    <div class="flex justify-end space-x-2 mt-4">
+                        <button type="button" onclick="closePrModal()" class="border rounded-md px-4 py-2 clickable">Batal</button>
+                        <button type="submit" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Tambah/Edit Absen -->
+        <div id="attendanceModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 fade-in">
+            <div class="bg-white rounded-xl p-6 w-full max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-secondary" id="attendanceModalTitle">Tambah Data Absen</h3>
+                    <button onclick="closeAttendanceModal()" class="text-gray-500 hover:text-gray-700 clickable">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form id="attendanceForm">
+                    <input type="hidden" id="attendanceId">
+                    <div class="mb-3">
+                        <label class="block text-sm font-medium mb-1">Nama Siswa</label>
+                        <input type="text" id="attendanceName" class="w-full border rounded-md p-2" placeholder="Contoh: Andi Wijaya" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-sm font-medium mb-1">Kelas</label>
+                        <input type="text" id="attendanceClass" class="w-full border rounded-md p-2" placeholder="Contoh: X IPA 1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-sm font-medium mb-1">Tanggal</label>
+                        <input type="date" id="attendanceDate" class="w-full border rounded-md p-2" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-sm font-medium mb-1">Status</label>
+                        <select id="attendanceStatus" class="w-full border rounded-md p-2" required>
+                            <option value="Hadir">Hadir</option>
+                            <option value="Izin">Izin</option>
+                            <option value="Sakit">Sakit</option>
+                            <option value="Tidak Hadir">Tidak Hadir</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-2 mt-4">
+                        <button type="button" onclick="closeAttendanceModal()" class="border rounded-md px-4 py-2 clickable">Batal</button>
+                        <button type="submit" class="btn-gradient text-white px-4 py-2 rounded-md clickable">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-6 mt-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-graduation-cap text-xl text-primary"></i>
+                        <h3 class="text-lg font-bold">Sistem Manajemen Kelas</h3>
+                    </div>
+                    <p class="text-sm text-gray-300 mt-1">Kelola Informasi Kelas dengan Mudah dan Profesional</p>
+                </div>
+                <div class="text-center md:text-right">
+                    <p class="text-sm text-gray-300">© 2026 Sistem Kelas. Semua Hak Dilindungi.</p>
+                    <p class="text-xs text-gray-400 mt-1">Lokasi: Bandung, Jawa Barat - Indonesia</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Data Jadwal Pelajaran
+        const scheduleData = {
+            senin: [
+                { jam: "07.00 - 07.45", mapel: "Matematika", guru: "Bu Siti" },
+                { jam: "07.45 - 08.30", mapel: "Bahasa Indonesia", guru: "Pak Bambang" },
+                { jam: "08.45 - 09.30", mapel: "IPA", guru: "Bu Lina" },
+                { jam: "09.30 - 10.15", mapel: "IPS", guru: "Pak Joko" },
+                { jam: "10.30 - 11.15", mapel: "Bahasa Inggris", guru: "Bu Anita" }
+            ],
+            selasa: [
+                { jam: "07.00 - 07.45", mapel: "Biologi", guru: "Bu Sri" },
+                { jam: "07.45 - 08.30", mapel: "Fisika", guru: "Pak Rudi" },
+                { jam: "08.45 - 09.30", mapel: "Matematika", guru: "Bu Siti" },
+                { jam: "09.30 - 10.15", mapel: "Bahasa Indonesia", guru: "Pak Bambang" },
+                
+                         { jam: "10.30 - 11.15", mapel: "Seni Budaya", guru: "Bu Dewi" }
+            ],
+            rabu: [
+                { jam: "07.00 - 07.45", mapel: "Kimia", guru: "Pak Anton" },
+                { jam: "07.45 - 08.30", mapel: "Bahasa Inggris", guru: "Bu Anita" },
+                { jam: "08.45 - 09.30", mapel: "Matematika", guru: "Bu Siti" },
+                { jam: "09.30 - 10.15", mapel: "Sejarah", guru: "Pak Hari" },
+                { jam: "10.30 - 11.15", mapel: "Pendidikan Agama", guru: "Bu Nina" }
+            ],
+            kamis: [
+                { jam: "07.00 - 07.45", mapel: "Bahasa Indonesia", guru: "Pak Bambang" },
+                { jam: "07.45 - 08.30", mapel: "IPA", guru: "Bu Lina" },
+                { jam: "08.45 - 09.30", mapel: "Matematika", guru: "Bu Siti" },
+                { jam: "09.30 - 10.15", mapel: "Bahasa Inggris", guru: "Bu Anita" },
+                { jam: "10.30 - 11.15", mapel: "Ekonomi", guru: "Pak Budi" }
+            ],
+            jumat: [
+                { jam: "07.00 - 07.45", mapel: "Matematika", guru: "Bu Siti" },
+                { jam: "07.45 - 08.30", mapel: "Bahasa Indonesia", guru: "Pak Bambang" },
+                { jam: "08.45 - 09.30", mapel: "PKN", guru: "Pak Slamet" },
+                { jam: "09.30 - 10.15", mapel: "Bahasa Sunda", guru: "Bu Yanti" },
+                { jam: "10.30 - 11.15", mapel: "Olahraga", guru: "Pak Edi" }
+            ]
+        };
+
+        // Data Jadwal Piket (9 Orang per Hari)
+        const picketData = {
+            senin: ["Andi Wijaya", "Budi Santoso", "Citra Lestari", "Dewi Permata", "Eko Prasetyo", "Fajar Nugraha", "Gita Sari", "Hendra Wijaya", "Indah Permata"],
+            selasa: ["Joko Susilo", "Kartika Sari", "Lukman Hakim", "Maya Sari", "Nanda Prasetyo", "Oka Wijaya", "Putri Ayu", "Qori Aulia", "Rizky Wijaya"],
+            rabu: ["Siti Nurhaliza", "Tono Santoso", "Umar Faruq", "Vina Lestari", "Wahyu Wijaya", "Xavier Adi", "Yoga Pratama", "Zahra Aulia", "Ahmad Fauzi"],
+            kamis: ["Bella Sari", "Cahya Wijaya", "Dimas Prasetyo", "Erna Lestari", "Faisal Rahman", "Guntur Wijaya", "Hana Sari", "Irfan Santoso", "Jihan Permata"],
+            jumat: ["Khalid Rahman", "Lia Sari", "Muhammad Rizki", "Nadia Aulia", "Opik Wijaya", "Pratiwi Lestari", "Qaisar Rahman", "Rina Sari", "Sigit Wijaya"]
+        };
+
+        // Fungsi Tampilkan Halaman
+        function showPage(pageId) {
+            // Sembunyikan semua halaman
+            const pages = ['home', 'schedule', 'picket', 'pr', 'attendance', 'organization'];
+            pages.forEach(page => {
+                document.getElementById(page).style.display = 'none';
+                const navBtn = document.querySelector(`nav button[onclick="showPage('${page}')"]`);
+                if (navBtn) navBtn.classList.remove('nav-active');
+            });
+
+            // Tampilkan halaman yang dipilih
+            document.getElementById(pageId).style.display = 'block';
+            const activeBtn = document.querySelector(`nav button[onclick="showPage('${pageId}')"]`);
+            if (activeBtn) activeBtn.classList.add('nav-active');
+            
+            // Reset konten jadwal saat berpindah halaman
+            if (pageId === 'schedule') {
+                document.getElementById('scheduleContent').innerHTML = '<p class="text-center text-gray-500">Klik salah satu hari untuk menampilkan jadwal</p>';
+            } else if (pageId === 'picket') {
+                document.getElementById('picketContent').innerHTML = '<p class="text-center text-gray-500">Klik salah satu hari untuk menampilkan nama siswa piket</p>';
+            }
+        }
+
+        // Fungsi Tampilkan Jadwal Pelajaran per Hari
+        function showDay(day) {
+            const content = document.getElementById('scheduleContent');
+            const schedule = scheduleData[day];
+            
+            let html = `
+                <h3 class="font-bold text-lg mb-3">Jadwal Pelajaran Hari ${day.charAt(0).toUpperCase() + day.slice(1)}</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-light">
+                                <th class="border p-2 text-left">Jam Pelajaran</th>
+                                <th class="border p-2 text-left">Mata Pelajaran</th>
+                                <th class="border p-2 text-left">Guru Pengajar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            schedule.forEach(item => {
+                html += `
+                    <tr class="card-hover">
+                        <td class="border p-2">${item.jam}</td>
+                        <td class="border p-2 font-medium">${item.mapel}</td>
+                        <td class="border p-2">${item.guru}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+        }
+
+        // Fungsi Tampilkan Jadwal Piket per Hari
+        function showPicketDay(day) {
+            const content = document.getElementById('picketContent');
+            const picket = picketData[day];
+            
+            let html = `
+                <h3 class="font-bold text-lg mb-3">Piket Hari ${day.charAt(0).toUpperCase() + day.slice(1)} (9 Orang)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            `;
+            
+            picket.forEach(siswa => {
+                html += `
+                    <div class="bg-light rounded-lg p-4 text-center card-hover">
+                        <i class="fa fa-user text-2xl text-secondary mb-2"></i>
+                        <p class="font-medium">${siswa}</p>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+
+        // Fungsi Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                menu.classList.add('flex');
+            } else {
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+            }
+        }
+
+        // Fungsi Modal PR
+        function openPrModal(isEdit = false, id = null) {
+            const modal = document.getElementById('prModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('prModalTitle').textContent = isEdit ? 'Edit Pengumuman PR' : 'Tambah Pengumuman PR';
+            
+            // Reset form
+            document.getElementById('prForm').reset();
+            document.getElementById('prId').value = '';
+            
+            // Jika edit, isi data sesuai ID
+            if (isEdit && id) {
+                document.getElementById('prId').value = id;
+                const prItem = document.getElementById(`pr-${id}`);
+                if (prItem) {
+                    const subject = prItem.querySelector('h3').textContent;
+                    const description = prItem.querySelector('p.text-sm').textContent;
+                    const deadline = prItem.querySelector('p.text-xs').textContent.split('Deadline: ')[1].split(' |')[0];
+                    
+                    // Format tanggal ke ISO
+                    const [day, month, year] = deadline.split(' ');
+                    const formattedDeadline = `${year}-${month}-${day}`;
+                    
+                    document.getElementById('prSubject').value = subject;
+                    document.getElementById('prDescription').value = description;
+                    document.getElementById('prDeadline').value = formattedDeadline;
+                }
+            }
+        }
+
+        function closePrModal() {
+            const modal = document.getElementById('prModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Fungsi Submit Form PR
+        document.getElementById('prForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('prId').value;
+            const subject = document.getElementById('prSubject').value;
+            const description = document.getElementById('prDescription').value;
+            const deadline = document.getElementById('prDeadline').value;
+            
+            // Format tanggal
+            const formattedDate = new Date(deadline).toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            }).replace(/\//g, ' ');
+            const today = new Date().toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            }).replace(/\//g, ' ');
+            
+            if (id) {
+                // Update data yang ada
+                const prItem = document.getElementById(`pr-${id}`);
+                prItem.innerHTML = `
+                    <div>
+                        <h3 class="font-bold">${subject}</h3>
+                        <p class="text-sm text-gray-600">${description}</p>
+                        <p class="text-xs text-gray-500">Deadline: ${formattedDate} | Dibuat: ${today}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editPr(${id})" class="bg-blue-500 text-white px-2 py-1 rounded text-sm clickable">
+                            <i class="fa fa-edit"></i>
+                        </button>
+                        <button onclick="deletePr(${id})" class="bg-red-500 text-white px-2 py-1 rounded text-sm clickable">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Update PR terbaru di halaman utama
+                const latestPr = document.getElementById('latestPr');
+                const prItems = latestPr.querySelectorAll('.border-b');
+                prItems.forEach(item => {
+                    if (item.querySelector('p.font-medium').textContent === document.getElementById('prSubject').defaultValue) {
+                        item.innerHTML = `
+                            <p class="font-medium">${subject}</p>
+                            <p class="text-sm text-gray-600">${description} | Deadline: ${formattedDate}</p>
+                        `;
+                    }
+                });
+                
+                alert('Pengumuman PR berhasil diupdate!');
+            } else {
+                // Tambahkan data baru
+                const prList = document.getElementById('prList');
+                const newId = prList.children.length + 1;
+                const newPr = `
+                    <div id="pr-${newId}" class="border rounded-lg p-4 flex justify-between items-center card-hover">
+                        <div>
+                            <h3 class="font-bold">${subject}</h3>
+                            <p class="text-sm text-gray-600">${description}</p>
+                            <p class="text-xs text-gray-500">Deadline: ${formattedDate} | Dibuat: ${today}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editPr(${newId})" class="bg-blue-500 text-white px-2 py-1 rounded text-sm clickable">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                            <button onclick="deletePr(${newId})" class="bg-red-500 text-white px-2 py-1 rounded text-sm clickable">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                prList.innerHTML += newPr;
+                
+                // Update PR terbaru di halaman utama
+                const latestPr = document.getElementById('latestPr');
+                latestPr.innerHTML = `
+                    <div class="border-b pb-2">
+                        <p class="font-medium">${subject}</p>
+                        <p class="text-sm text-gray-600">${description} | Deadline: ${formattedDate}</p>
+                    </div>
+                ` + latestPr.innerHTML;
+                
+                alert('Pengumuman PR berhasil ditambahkan!');
+            }
+            
+            closePrModal();
+        });
+
+        function editPr(id) {
+            openPrModal(true, id);
+        }
+
+        function deletePr(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus PR ini?')) {
+                const prItem = document.getElementById(`pr-${id}`);
+                if (prItem) {
+                    // Hapus dari PR terbaru di halaman utama
+                    const latestPr = document.getElementById('latestPr');
+                    const prItems = latestPr.querySelectorAll('.border-b');
+                    prItems.forEach(item => {
+                        if (item.querySelector('p.font-medium').textContent === prItem.querySelector('h3').textContent) {
+                            item.remove();
+                        }
+                    });
+                    
+                    prItem.remove();
+                    alert('PR berhasil dihapus!');
+                }
+            }
+        }
+
+        // Fungsi Modal Absen
+        function openAttendanceModal(isEdit = false, id = null) {
+            const modal = document.getElementById('attendanceModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('attendanceModalTitle').textContent = isEdit ? 'Edit Data Absen' : 'Tambah Data Absen';
+            
+            // Reset form
+            document.getElementById('attendanceForm').reset();
+            document.getElementById('attendanceId').value = '';
+            
+            // Jika edit, isi data sesuai ID
+            if (isEdit && id) {
+                document.getElementById('attendanceId').value = id;
+                const attItem = document.getElementById(`att-${id}`);
+                if (attItem) {
+                    const name = attItem.cells[0].textContent;
+                    const kelas = attItem.cells[1].textContent;
+                    const date = attItem.cells[2].textContent;
+                    const status = attItem.cells[3].querySelector('span').textContent;
+                    
+                    // Format tanggal ke ISO
+                    const [day, month, year] = date.split(' ');
+                    const formattedDate = `${year}-${month}-${day}`;
+                    
+                    document.getElementById('attendanceName').value = name;
+                    document.getElementById('attendanceClass').value = kelas;
+                    document.getElementById('attendanceDate').value = formattedDate;
+                    document.getElementById('attendanceStatus').value = status;
+                }
+            }
+        }
+
+        function closeAttendanceModal() {
+            const modal = document.getElementById('attendanceModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Fungsi Submit Form Absen
+        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('attendanceId').value;
+            const name = document.getElementById('attendanceName').value;
+            const kelas = document.getElementById('attendanceClass').value;
+            const date = document.getElementById('attendanceDate').value;
+            const status = document.getElementById('attendanceStatus').value;
+            
+            // Format tanggal
+            const formattedDate = new Date(date).toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            }).replace(/\//g, ' ');
+            
+            // Warna status
+            let statusColor = '';
+            switch(status) {
+                case 'Hadir': statusColor = 'bg-green-100 text-green-800'; break;
+                case 'Izin': statusColor = 'bg-yellow-100 text-yellow-800'; break;
+                case 'Sakit': statusColor = 'bg-blue-100 text-blue-800'; break;
+                case 'Tidak Hadir': statusColor = 'bg-red-100 text-red-800'; break;
+            }
+            
+            if (id) {
+                // Update data yang ada
+                const attItem = document.getElementById(`att-${id}`);
+              
+                attItem.cells[0].textContent = name;
+                attItem.cells[1].textContent = kelas;
+                attItem.cells[2].textContent = formattedDate;
+                attItem.cells[3].innerHTML = `<span class="${statusColor} px-2 py-1 rounded text-xs">${status}</span>`;
+                
+                alert('Data absen berhasil diupdate!');
+            } else {
+                // Tambahkan data baru
+                const attendanceList = document.getElementById('attendanceList');
+                const newId = attendanceList.children.length + 1;
+                const newAttendance = `
+                    <tr id="att-${newId}" class="card-hover">
+                        <td class="border p-2">${name}</td>
+                        <td class="border p-2">${kelas}</td>
+                        <td class="border p-2">${formattedDate}</td>
+                        <td class="border p-2"><span class="${statusColor} px-2 py-1 rounded text-xs">${status}</span></td>
+                        <td class="border p-2 flex space-x-2">
+                            <button onclick="editAttendance(${newId})" class="bg-blue-500 text-white px-2 py-1 rounded text-sm clickable">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                            <button onclick="deleteAttendance(${newId})" class="bg-red-500 text-white px-2 py-1 rounded text-sm clickable">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                attendanceList.innerHTML += newAttendance;
+                
+                alert('Data absen berhasil ditambahkan!');
+            }
+            
+            closeAttendanceModal();
+        });
+
+        function editAttendance(id) {
+            openAttendanceModal(true, id);
+        }
+
+        function deleteAttendance(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data absen ini?')) {
+                const attItem = document.getElementById(`att-${id}`);
+                if (attItem) {
+                    attItem.remove();
+                    alert('Data absen berhasil dihapus!');
+                }
+            }
+        }
+
+        // Tampilkan halaman home saat pertama kali dibuka
+        window.onload = function() {
+            showPage('home');
+        };
+    </script>
+</body>
+</html>
